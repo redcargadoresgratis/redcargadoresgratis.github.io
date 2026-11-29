@@ -68,9 +68,63 @@ service cloud.firestore {
       }
     }
 
+  
+
     // Administradores autorizados
     match /administradores/{usuarioId} {
       allow read, write: if false;
     }
+
+// Estadisticas privadas por municipio
+match /estadisticas/{municipioId}/usuarios/{usuarioId} {
+
+  function propietario() {
+    return conectado()
+      && request.auth.uid == usuarioId
+      && get(/databases/$(database)/documents/municipios/$(municipioId)).data.activo == true;
+  }
+
+  function datosValidos() {
+    return request.resource.data.keys().hasAll(
+      ['visitas', 'instalada', 'actualizado'])
+      && request.resource.data.keys().hasOnly(
+      ['visitas', 'instalada', 'actualizado'])
+      && request.resource.data.visitas is int
+      && request.resource.data.visitas >= 1
+      && request.resource.data.instalada is bool
+      && request.resource.data.actualizado == request.time;
+  }
+
+  allow get: if esAdmin() || propietario();
+  allow list: if esAdmin();
+
+  allow create: if propietario()
+    && datosValidos()
+    && request.resource.data.visitas == 1;
+
+  allow update: if propietario()
+    && datosValidos()
+    && request.resource.data.visitas >= resource.data.visitas
+    && request.resource.data.visitas <= resource.data.visitas + 1
+    && (!resource.data.instalada
+        || request.resource.data.instalada);
+
+  allow delete: if esAdmin();
+}
+
+match /estadisticas/{municipioId}/usuarios/{usuarioId}/visitas/{visitaId} {
+  allow read: if esAdmin();
+
+  allow create: if conectado()
+    && request.auth.uid == usuarioId
+    && get(/databases/$(database)/documents/municipios/$(municipioId)).data.activo == true
+    && request.resource.data.keys().hasOnly(['fecha'])
+    && request.resource.data.fecha == request.time;
+
+  allow update: if false;
+  allow delete: if esAdmin();
+}
+
+
   }
 }
