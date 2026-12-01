@@ -126,5 +126,40 @@ match /estadisticas/{municipioId}/usuarios/{usuarioId}/visitas/{visitaId} {
 }
 
 
+    // Comunicaciones privadas: una por UID cada 60 segundos.
+    match /incidencias/{id} {
+      allow read: if esAdmin();
+      allow create: if conectado()
+        && request.resource.data.keys().hasOnly(['municipio','motivo','descripcion','email','fecha','estado','uid'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.municipio is string
+        && get(/databases/$(database)/documents/municipios/$(request.resource.data.municipio)).data.activo == true
+        && request.resource.data.motivo in ['Cargador averiado', 'Plaza bloqueada', 'Estado incorrecto de las plazas', 'Problema con la aplicación', 'Sugerencia de mejora', 'Proponer un nuevo cargador gratuito', 'Otros motivos']
+        && request.resource.data.descripcion is string
+        && request.resource.data.descripcion.size() > 0
+        && request.resource.data.descripcion.size() <= 1000
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.fecha == request.time
+        && request.resource.data.estado == 'pendiente'
+        && getAfter(/databases/$(database)/documents/limitesIncidencias/$(request.auth.uid)).data.fecha == request.time
+        && getAfter(/databases/$(database)/documents/limitesIncidencias/$(request.auth.uid)).data.id == id;
+      allow update: if esAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
+        && request.resource.data.estado in ['pendiente','en revision','resuelta'];
+      allow delete: if esAdmin();
+    }
+    match /limitesIncidencias/{uid} {
+      allow create, update: if conectado() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['fecha','id'])
+        && request.resource.data.fecha == request.time
+        && request.resource.data.id is string
+        && (!exists(/databases/$(database)/documents/limitesIncidencias/$(uid))
+          || request.time >= resource.data.fecha + duration.value(60,'s'))
+        && !exists(/databases/$(database)/documents/incidencias/$(request.resource.data.id))
+        && getAfter(/databases/$(database)/documents/incidencias/$(request.resource.data.id)).data.uid == uid;
+      allow read, delete: if false;
+    }
+
   }
 }
