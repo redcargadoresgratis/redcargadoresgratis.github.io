@@ -1,15 +1,1 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<title>La Pobla del Duc</title>
-<script>
-window.location.replace("/app/?municipio=pobla-del-duc");
-</script>
-</head>
-<body>
-<a href="/app/?municipio=pobla-del-duc">
-Abrir aplicación de La Pobla del Duc
-</a>
-</body>
-</html>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La Pobla del Duc</title></head><body><p>Cargando aplicación...</p><script>fetch('/app/central.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.text()}).then(html=>{document.open();document.write(html);document.close()}).catch(()=>{document.body.textContent='No se ha podido cargar la aplicación. Comprueba tu conexión y vuelve a intentarlo.'});</script></body></html>

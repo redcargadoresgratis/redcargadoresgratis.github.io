@@ -1,17 +1,1 @@
- <!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Red de Cargadores Gratuitos</title>
-  <script>
-    window.location.replace("/app/?municipio=castellon-de-rugat");
-  </script>
-</head>
-<body>
-  <p>Abriendo la aplicación actualizada...</p>
-  <a href="/app/?municipio=castellon-de-rugat">
-    Abrir aplicación
-  </a>
-</body>
-</html>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Castelló de Rugat</title></head><body><p>Cargando aplicación...</p><script>fetch('/app/central.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.text()}).then(html=>{document.open();document.write(html);document.close()}).catch(()=>{document.body.textContent='No se ha podido cargar la aplicación. Comprueba tu conexión y vuelve a intentarlo.'});</script></body></html>

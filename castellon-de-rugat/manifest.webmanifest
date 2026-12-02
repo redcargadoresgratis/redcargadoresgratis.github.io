@@ -1,6 +1,7 @@
 {
-  "name": "Carga Gratis - Castellón de Rugat",
-  "short_name": "Castellón de Rugat",
+  "name": "Carga Gratis · Castelló de Rugat",
+  "short_name": "Castelló de Rugat",
+  "id": "/castellon-de-rugat/",
   "start_url": "/castellon-de-rugat/",
   "scope": "/castellon-de-rugat/",
   "display": "standalone",
@@ -8,17 +9,14 @@
   "theme_color": "#102c46",
   "icons": [
     {
-      "src": "../icon-192-v3.png",
+      "src": "/icon-192-v3.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
-      "src": "../icon-512-v3.png",
+      "src": "/icon-512-v3.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     }
-  ],
-  "id": "/castellon-de-rugat/"
+  ]
 }
