@@ -95,8 +95,21 @@ jobs:
         run: |
           mkdir -p /tmp/sitio
           rsync -av --exclude='.git*' --exclude='firebase.json' --exclude='firestore.rules' ./ /tmp/sitio/
-
       - name: Preparar publicacion
         uses: actions/upload-pages-artifact@v3
         with:
           path: /tmp/sitio
+
+  publicar:
+    needs: generar
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar web
+        id: deployment
+        uses: actions/deploy-pages@v4
