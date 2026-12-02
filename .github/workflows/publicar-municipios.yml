@@ -1,0 +1,31 @@
+name: Publicar municipios
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Conectar con Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/732739365133/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: github-firebase-rules@cargador-castello-de-rugat.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/datastore
+        id: auth
+
+      - name: Consultar municipios
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            -H "Authorization: Bearer $TOKEN" \
+            "https://firestore.googleapis.com/v1/projects/cargador-castello-de-rugat/databases/(default)/documents/municipios" \
+            | jq -r '.documents[]?.name | split("/") | last'
