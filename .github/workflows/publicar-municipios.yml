@@ -91,3 +91,12 @@ jobs:
               if not pagina:
                   break
           PY
+      - name: Preparar sitio web
+        run: |
+          mkdir -p /tmp/sitio
+          rsync -av --exclude='.git*' --exclude='firebase.json' --exclude='firestore.rules' ./ /tmp/sitio/
+
+      - name: Preparar publicacion
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/sitio
