@@ -8,24 +8,86 @@ permissions:
   id-token: write
 
 jobs:
-  comprobar:
+  generar:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v5
+
       - name: Conectar con Google Cloud
         uses: google-github-actions/auth@v3
+        id: auth
         with:
           workload_identity_provider: projects/732739365133/locations/global/workloadIdentityPools/github-actions/providers/github
           service_account: github-firebase-rules@cargador-castello-de-rugat.iam.gserviceaccount.com
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/datastore
-        id: auth
+          create_credentials_file: false
 
-      - name: Consultar municipios
+      - name: Generar aplicaciones
         env:
           TOKEN: ${{ steps.auth.outputs.access_token }}
         run: |
-          curl --fail-with-body --silent --show-error \
-            -H "Authorization: Bearer $TOKEN" \
-            "https://firestore.googleapis.com/v1/projects/cargador-castello-de-rugat/databases/(default)/documents/municipios" \
-            | jq -r '.documents[]?.name | split("/") | last'
+          python3 <<'PY'
+          import json, os, re, shutil
+          import urllib.request, urllib.parse
+          from pathlib import Path
+
+          base = "https://firestore.googleapis.com/v1/projects/cargador-castello-de-rugat/databases/(default)/documents/municipios"
+          plantilla = Path("castellon-de-rugat")
+          pagina = ""
+
+          while True:
+              params = {"pageSize": 100}
+              if pagina:
+                  params["pageToken"] = pagina
+              req = urllib.request.Request(
+                  base + "?" + urllib.parse.urlencode(params),
+                  headers={"Authorization": "Bearer " + os.environ["TOKEN"]}
+              )
+              with urllib.request.urlopen(req) as respuesta:
+                  datos = json.load(respuesta)
+
+              for doc in datos.get("documents", []):
+                  municipio = doc["name"].split("/")[-1]
+                  campos = doc["fields"]
+
+                  if not campos.get("activo", {}).get("booleanValue"):
+                      continue
+
+                  if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", municipio):
+                      raise ValueError("Identificador no valido")
+
+                  destino = Path(municipio)
+
+                  if destino.exists():
+                      print("Ya existente:", municipio)
+                      continue
+
+                  nombre = campos["nombre"]["stringValue"]
+                  destino.mkdir()
+
+                  shutil.copy(plantilla / "index.html", destino / "index.html")
+                  shutil.copy(plantilla / "sw.js", destino / "sw.js")
+
+                  manifest = json.loads(
+                      (plantilla / "manifest.webmanifest").read_text()
+                  )
+                  manifest["name"] = "Carga Gratis - " + nombre
+                  manifest["short_name"] = nombre
+
+                  for campo in ["id", "start_url", "scope"]:
+                      manifest[campo] = "/" + municipio + "/"
+
+                  (destino / "manifest.webmanifest").write_text(
+                      json.dumps(manifest, ensure_ascii=False, indent=2),
+                      encoding="utf-8"
+                  )
+
+                  print("Generado:", municipio)
+
+              pagina = datos.get("nextPageToken")
+              if not pagina:
+                  break
+          PY
