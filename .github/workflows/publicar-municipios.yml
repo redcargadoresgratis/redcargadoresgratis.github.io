@@ -64,12 +64,12 @@ jobs:
 
                   destino = Path(municipio)
 
-                  if destino.exists():
+                  if destino == plantilla:
                       print("Ya existente:", municipio)
                       continue
 
                   nombre = campos["nombre"]["stringValue"]
-                  destino.mkdir()
+                  destino.mkdir(exist_ok=True)
 
                   shutil.copy(plantilla / "index.html", destino / "index.html")
                   shutil.copy(plantilla / "sw.js", destino / "sw.js")
