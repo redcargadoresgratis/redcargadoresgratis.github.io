@@ -1,8 +1,11 @@
 name: Publicar municipios
-
 on:
   workflow_dispatch:
-
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  push:
+    branches:
+      - main
 permissions:
   contents: read
   id-token: write
